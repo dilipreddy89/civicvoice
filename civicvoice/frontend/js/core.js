@@ -189,12 +189,12 @@
 
   /* ---------- AI classifier (browser copy of backend/classifier.py) ---------- */
   var KW = {
-    'Roads': ['pothole', 'road', 'footpath', 'pavement', 'bridge', 'flyover', 'ರಸ್ತೆ', 'ಗುಂಡಿ'],
     'Sanitation': ['garbage', 'trash', 'waste', 'dustbin', 'dump', 'litter', 'smell', 'ಕಸ', 'ಕೊಳಕು'],
     'Water Supply': ['no water', 'water supply', 'bwssb', 'tap', 'pipeline', 'borewell', 'ನೀರು', 'ನಲ್ಲಿ', 'ಕಾವೇರಿ'],
     'Drainage': ['drain', 'sewage', 'sewer', 'overflow', 'manhole', 'flood', 'waterlogging', 'ಚರಂಡಿ'],
-    'Street Lights': ['streetlight', 'street light', 'lamp', 'dark', 'ಬೀದಿ ದೀಪ', 'ದೀಪ'],
-    'Traffic': ['traffic', 'signal', 'jam', 'parking', 'accident', 'speed', 'ಟ್ರಾಫಿಕ್', 'ಸಿಗ್ನಲ್'],
+    'Health & Hospitals': ['hospital', 'clinic', 'doctor', 'medicine', 'ambulance', 'dengue', 'mosquito', 'fever', 'health', 'nurse', 'ಆಸ್ಪತ್ರೆ', 'ಆರೋಗ್ಯ', 'ವೈದ್ಯ'],
+    'Education & Schools': ['school', 'college', 'teacher', 'classroom', 'anganwadi', 'library', 'student', 'education', 'midday meal', 'ಶಾಲೆ', 'ಶಿಕ್ಷಣ', 'ಕಾಲೇಜು'],
+    'Government Services': ['certificate', 'ration', 'aadhaar', 'khata', 'property tax', 'bribe', 'corruption', 'ward office', 'bbmp office', 'government office', 'not responding', 'pension', 'ಪ್ರಮಾಣಪತ್ರ', 'ಲಂಚ', 'ಪಡಿತರ', 'ಕಚೇರಿ'],
     'Electricity': ['power cut', 'electric', 'bescom', 'transformer', 'wire', 'voltage', 'ವಿದ್ಯುತ್', 'ಕರೆಂಟ್'],
     'Parks & Public Spaces': ['park', 'playground', 'garden', 'tree', 'lake', 'bench', 'ಉದ್ಯಾನ', 'ಪಾರ್ಕ್', 'ಕೆರೆ'],
     'Public Safety': ['theft', 'unsafe', 'harass', 'crime', 'stray dog', 'fire', 'ಕಳ್ಳತನ']

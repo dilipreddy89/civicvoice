@@ -156,13 +156,13 @@ create policy "media signed-in upload" on storage.objects for insert to authenti
 -- ---------- demo data (only when the tables are empty of it) ----------
 insert into public.complaints (title, description, category, priority, status, ward, lat, lng)
 select * from (values
- ('Huge pothole on Outer Ring Road','Deep pothole near Marathahalli bridge causing accidents','Roads','High','Pending','Marathahalli',12.9569,77.7011),
- ('Second pothole at same bridge','Another pothole 50m away, bikes are skidding','Roads','High','In Progress','Marathahalli',12.9574,77.7019),
+ ('No doctor at the primary health centre','The PHC in Marathahalli has had no doctor for two weeks, patients are turned away','Health & Hospitals','High','Pending','Marathahalli',12.9569,77.7011),
+ ('Dengue cases rising, fogging needed','Many mosquito cases reported in the lane near the bridge, please arrange fogging','Health & Hospitals','High','In Progress','Marathahalli',12.9574,77.7019),
  ('Garbage not collected for 5 days','Waste piling up near the park in Koramangala','Sanitation','Medium','In Progress','Koramangala',12.9352,77.6245),
- ('Streetlight not working','Whole lane is dark at night in Indiranagar','Street Lights','Medium','Solved','Indiranagar',12.9784,77.6408),
+ ('Power transformer sparking','Transformer on the main lane in Indiranagar sparks every evening','Electricity','Medium','Solved','Indiranagar',12.9784,77.6408),
  ('No water supply since morning','BWSSB supply cut in Jayanagar 4th block','Water Supply','High','Pending','Jayanagar',12.9308,77.5838),
  ('Drain overflowing on road','Sewage water flowing on the road in Whitefield','Drainage','High','In Progress','Whitefield',12.9698,77.7500),
- ('Traffic signal stuck on red','Signal at Silk Board junction is stuck','Traffic','High','Pending','BTM Layout',12.9177,77.6233)
+ ('Birth certificate pending for 3 months','Application for a birth certificate at the ward office has had no response','Government Services','Medium','Pending','BTM Layout',12.9177,77.6233)
 ) as t(title,description,category,priority,status,ward,lat,lng)
 where not exists (select 1 from public.complaints where kind = 'complaint');
 
@@ -170,7 +170,7 @@ insert into public.complaints (title, description, kind, category, priority, sta
 select * from (values
  ('Free WiFi in public parks','I suggest free WiFi in Cubbon Park and Lalbagh so students can study outdoors.','suggestion','Parks & Public Spaces','Low','Pending','Central'),
  ('Separate waste bins at every bus stop','Idea: wet and dry waste bins at all BMTC bus stops to reduce littering.','suggestion','Sanitation','Low','Pending','Citywide'),
- ('Solar streetlights on lake roads','Suggest solar powered lights around lakes to save electricity and improve safety.','suggestion','Street Lights','Low','Pending','Bellandur')
+ ('Free evening classes in government schools','Suggest using school classrooms after hours for free tuition and computer classes.','suggestion','Education & Schools','Low','Pending','Bellandur')
 ) as t(title,description,kind,category,priority,status,ward)
 where not exists (select 1 from public.complaints where kind = 'suggestion');
 

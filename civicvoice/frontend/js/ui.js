@@ -5,7 +5,7 @@
   var BLR = [12.9716, 77.5946];
   var STATUS_COLOR = { 'Pending': '#f59e0b', 'In Progress': '#7c3aed', 'Solved': '#16a34a' };
   window.STATUS_COLOR = STATUS_COLOR;
-  window.CATS = ['Roads', 'Sanitation', 'Water Supply', 'Drainage', 'Street Lights', 'Traffic', 'Electricity', 'Parks & Public Spaces', 'Public Safety', 'Other'];
+  window.CATS = ['Sanitation', 'Water Supply', 'Drainage', 'Electricity', 'Health & Hospitals', 'Education & Schools', 'Government Services', 'Parks & Public Spaces', 'Public Safety', 'Other'];
 
   window.catLabel = function (c) {
     var k = 'cat_' + String(c).replace(/[^A-Za-z]/g, ''), v = t(k);

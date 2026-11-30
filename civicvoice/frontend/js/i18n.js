@@ -43,7 +43,7 @@
       complaintsToday: 'Complaints Today', byDept: 'Complaints by Department', trend7: 'Complaints Trend (Last 7 Days)', worklist: 'Work list (highest priority first)', updateStatus: 'Update status', save: 'Save', allDone: 'Nothing pending. Great work!',
       analyticsSub: 'Charts and reports from live data', downloadCsv: 'Download CSV', highOpen: 'High priority open', byStatus: 'By status', byWard: 'By ward', noHotspots: 'No repeated problem areas yet.', pythonOn: 'Python backend connected',
       users: 'Users', allComplaints: 'All complaints', loadFail: 'Could not load data:', runSchema: 'Make sure you ran supabase/schema.sql in the Supabase SQL Editor, then refresh.',
-      cat_Roads: 'Roads', cat_Sanitation: 'Sanitation', cat_WaterSupply: 'Water Supply', cat_Drainage: 'Drainage', cat_StreetLights: 'Street Lights', cat_Traffic: 'Traffic', cat_Electricity: 'Electricity', cat_ParksPublicSpaces: 'Parks & Public Spaces', cat_PublicSafety: 'Public Safety', cat_Other: 'Other'
+      cat_Sanitation: 'Sanitation', cat_WaterSupply: 'Water Supply', cat_Drainage: 'Drainage', cat_Electricity: 'Electricity', cat_HealthHospitals: 'Health & Hospitals', cat_EducationSchools: 'Education & Schools', cat_GovernmentServices: 'Government Services', cat_ParksPublicSpaces: 'Parks & Public Spaces', cat_PublicSafety: 'Public Safety', cat_Other: 'Other'
     },
     kn: {
       tagline: 'ಸ್ಥಳೀಯ ಆಡಳಿತಕ್ಕಾಗಿ ಡಿಜಿಟಲ್ ಸಲಹಾ ಪೆಟ್ಟಿಗೆ', home: 'ಮುಖಪುಟ', dashboard: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', overview: 'ಅವಲೋಕನ',
@@ -86,7 +86,7 @@
       complaintsToday: 'ಇಂದಿನ ದೂರುಗಳು', byDept: 'ವಿಭಾಗದ ಪ್ರಕಾರ ದೂರುಗಳು', trend7: 'ದೂರುಗಳ ಪ್ರವೃತ್ತಿ (ಕಳೆದ 7 ದಿನ)', worklist: 'ಕೆಲಸದ ಪಟ್ಟಿ (ಹೆಚ್ಚಿನ ಆದ್ಯತೆ ಮೊದಲು)', updateStatus: 'ಸ್ಥಿತಿ ನವೀಕರಿಸಿ', save: 'ಉಳಿಸಿ', allDone: 'ಯಾವುದೂ ಬಾಕಿ ಇಲ್ಲ. ಉತ್ತಮ ಕೆಲಸ!',
       analyticsSub: 'ನೇರ ಮಾಹಿತಿಯಿಂದ ಚಾರ್ಟ್ ಮತ್ತು ವರದಿಗಳು', downloadCsv: 'CSV ಡೌನ್‌ಲೋಡ್', highOpen: 'ಹೆಚ್ಚಿನ ಆದ್ಯತೆಯ ತೆರೆದವು', byStatus: 'ಸ್ಥಿತಿಯ ಪ್ರಕಾರ', byWard: 'ವಾರ್ಡ್ ಪ್ರಕಾರ', noHotspots: 'ಇನ್ನೂ ಪುನರಾವರ್ತಿತ ಸಮಸ್ಯೆ ಪ್ರದೇಶಗಳಿಲ್ಲ.', pythonOn: 'ಪೈಥಾನ್ ಬ್ಯಾಕೆಂಡ್ ಸಂಪರ್ಕಗೊಂಡಿದೆ',
       users: 'ಬಳಕೆದಾರರು', allComplaints: 'ಎಲ್ಲಾ ದೂರುಗಳು', loadFail: 'ಮಾಹಿತಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ:', runSchema: 'Supabase SQL Editor ನಲ್ಲಿ supabase/schema.sql ಚಲಾಯಿಸಿದ್ದೀರಿ ಎಂದು ಖಚಿತಪಡಿಸಿ, ನಂತರ ರಿಫ್ರೆಶ್ ಮಾಡಿ.',
-      cat_Roads: 'ರಸ್ತೆಗಳು', cat_Sanitation: 'ನೈರ್ಮಲ್ಯ', cat_WaterSupply: 'ನೀರು ಸರಬರಾಜು', cat_Drainage: 'ಚರಂಡಿ', cat_StreetLights: 'ಬೀದಿ ದೀಪಗಳು', cat_Traffic: 'ಸಂಚಾರ', cat_Electricity: 'ವಿದ್ಯುತ್', cat_ParksPublicSpaces: 'ಉದ್ಯಾನ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಸ್ಥಳಗಳು', cat_PublicSafety: 'ಸಾರ್ವಜನಿಕ ಸುರಕ್ಷತೆ', cat_Other: 'ಇತರೆ'
+      cat_Sanitation: 'ನೈರ್ಮಲ್ಯ', cat_WaterSupply: 'ನೀರು ಸರಬರಾಜು', cat_Drainage: 'ಚರಂಡಿ', cat_Electricity: 'ವಿದ್ಯುತ್', cat_HealthHospitals: 'ಆರೋಗ್ಯ ಮತ್ತು ಆಸ್ಪತ್ರೆಗಳು', cat_EducationSchools: 'ಶಿಕ್ಷಣ ಮತ್ತು ಶಾಲೆಗಳು', cat_GovernmentServices: 'ಸರ್ಕಾರಿ ಸೇವೆಗಳು', cat_ParksPublicSpaces: 'ಉದ್ಯಾನ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಸ್ಥಳಗಳು', cat_PublicSafety: 'ಸಾರ್ವಜನಿಕ ಸುರಕ್ಷತೆ', cat_Other: 'ಇತರೆ'
     }
   };
   Object.assign(D.en, {
