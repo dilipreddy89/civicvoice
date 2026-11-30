@@ -76,3 +76,13 @@ Edit files in VS Code, then: `git add .` , `git commit -m "update"` , `git push`
 | Report button: "new row violates row-level security" | Log out/in; run schema.sql again |
 | Photos fail to upload | schema.sql creates the bucket `complaint-media`; run it again |
 | Blank page | Press F12 -> Console, send me the red line |
+
+---
+
+## Ward upgrade (v2.1)
+
+1. Supabase -> SQL Editor -> run `supabase/wards_upgrade.sql` once.
+2. Replace the `frontend` folder with the new one, then `git add .`, `git commit -m "wards"`, `git push`.
+3. Log in as admin -> **Wards** (sidebar) -> paste your ward list in **Import ward list**:
+   `ward_no, ward_name, constituency, mla_name, mla_party, photo_url` (one ward per line; the last 3 are optional).
+4. Click a ward -> **Edit MLA** to add the MLA name, party and photo (paste a link or upload).

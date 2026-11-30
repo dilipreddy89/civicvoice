@@ -158,20 +158,93 @@
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
   };
 
+  /* ---------- wards (admin) ---------- */
+  function wardStats() {
+    var m = {};
+    S.rows.forEach(function (r) {
+      if (r.kind === 'suggestion') return;
+      var n = API.wardNoOf(r); if (n == null) n = 0;
+      var o = m[n] || (m[n] = { total: 0, open: 0, solved: 0 });
+      o.total++; if (r.status === 'Solved') o.solved++; else o.open++;
+    });
+    return m;
+  }
+  P.wards = function () {
+    var q = (location.hash.split('?')[1] || ''), mm = /no=(\d+)/.exec(q);
+    if (mm) return P.wardDetail(Number(mm[1]));
+    var st = wardStats();
+    var rows = S.wards.map(function (w) {
+      var o = st[w.ward_no] || { total: 0, open: 0, solved: 0 };
+      return '<tr class="clk wrow" data-act="openward" data-id="' + esc(w.ward_no) + '" data-s="' + esc((w.ward_no + ' ' + w.ward_name + ' ' + (w.constituency || '') + ' ' + (w.mla_name || '')).toLowerCase()) + '">' +
+        '<td><b>' + esc(w.ward_no) + '</b></td><td>' + esc(w.ward_name) + '</td><td>' + esc(w.constituency || '—') + '</td>' +
+        '<td><span class="mlarow">' + mlaAvatar(w, 'sm') + esc(w.mla_name || '—') + '</span></td>' +
+        '<td><b>' + o.total + '</b></td><td>' + (o.open ? '<span class="sp pend">' + o.open + '</span>' : '0') + '</td><td>' + o.solved + '</td></tr>';
+    }).join('');
+    var un = st[0];
+    return '<div class="ch"><div><h3 class="sech" style="margin:0">' + esc(t('allWards')) + ' (' + S.wards.length + ')</h3><small class="muted">' + esc(t('wardsSub')) + '</small></div>' +
+      '<input id="wsearch" class="wsearch" placeholder="' + esc(t('searchWard')) + '"></div>' +
+      '<section class="card"><div class="tw"><table><thead><tr><th>' + esc(t('wardNo')) + '</th><th>' + esc(t('ward')) + '</th><th>' + esc(t('constituency')) + '</th><th>MLA</th><th>' + esc(t('total')) + '</th><th>' + esc(t('openCount')) + '</th><th>' + esc(t('solved')) + '</th></tr></thead><tbody id="wbody">' + (rows || '<tr><td colspan="7" class="muted">' + esc(t('noData')) + '</td></tr>') + '</tbody></table></div>' +
+      (un ? '<p class="muted s">' + esc(t('unassigned')) + ': ' + un.total + '</p>' : '') + '</section>' +
+      '<section class="card"><h3>' + esc(t('importWards')) + '</h3><p class="muted s">' + esc(t('importHelp')) + '</p>' +
+      '<form data-form="import"><textarea name="csv" rows="6" placeholder="1, Koramangala, Bengaluru South, MLA Name, Party, https://…/photo.jpg"></textarea>' +
+      '<div class="mf"><button class="btn">' + esc(t('importBtn')) + '</button></div></form></section>';
+  };
+  P.wardsInit = function () {
+    var inp = $('wsearch'); if (!inp) return;
+    inp.addEventListener('input', function () {
+      var v = inp.value.trim().toLowerCase();
+      Array.prototype.forEach.call(document.querySelectorAll('#wbody .wrow'), function (tr) {
+        tr.style.display = !v || tr.getAttribute('data-s').indexOf(v) >= 0 ? '' : 'none';
+      });
+    });
+  };
+  P.wardDetail = function (no) {
+    var w = API.ward(no);
+    if (!w) return '<a class="lnk" href="#/app/wards">← ' + esc(t('backWards')) + '</a><p class="muted">—</p>';
+    var list = S.rows.filter(function (r) { return r.kind !== 'suggestion' && API.wardNoOf(r) === no; });
+    var o = { total: list.length, open: list.filter(function (r) { return r.status !== 'Solved'; }).length, solved: list.filter(function (r) { return r.status === 'Solved'; }).length };
+    var trs = list.map(function (r) {
+      return '<tr class="clk" data-act="detail" data-id="' + esc(r.id) + '"><td>' + esc(fmtDate(r.created_at)) + '</td><td><b>' + esc(r.title) + '</b></td><td>' + esc(catLabel(r.category)) + '</td><td>' + prioPill(r.priority) + '</td><td>' + statusPill(r.status) + '</td></tr>';
+    }).join('');
+    function sc(label, val, color) { return '<div class="card sc"><div><small>' + esc(label) + '</small><b class="' + color + '">' + val + '</b></div></div>'; }
+    return '<a class="lnk" href="#/app/wards">← ' + esc(t('backWards')) + '</a>' +
+      '<section class="wardb card" style="margin-top:10px"><div class="wtxt"><small>' + esc(t('wardNo')) + ' ' + esc(w.ward_no) + '</small><h2>' + esc(w.ward_name) + '</h2>' +
+      '<span class="muted">' + esc(w.constituency || '') + '</span></div>' +
+      '<div class="mlab">' + mlaAvatar(w, 'lg') + '<div><small>' + esc(t('yourMla')) + '</small><b>' + esc(w.mla_name || t('noMla')) + '</b><span>' + esc(w.mla_party || '') + '</span>' +
+      '<button class="lnkbtn" data-act="wardedit" data-id="' + esc(w.ward_no) + '">' + esc(t('editMla')) + '</button></div></div></section>' +
+      '<div class="g4">' + sc(t('total'), o.total, 'blue') + sc(t('openCount'), o.open, 'orange') + sc(t('solved'), o.solved, 'green') + '</div>' +
+      '<section class="card"><h3>' + esc(t('allComplaints')) + '</h3>' +
+      (trs ? '<div class="tw"><table><thead><tr><th>' + esc(t('date')) + '</th><th>' + esc(t('title')) + '</th><th>' + esc(t('category')) + '</th><th>' + esc(t('priority')) + '</th><th>' + esc(t('status')) + '</th></tr></thead><tbody>' + trs + '</tbody></table></div>' : '<p class="muted">' + esc(t('noWardComplaints')) + '</p>') + '</section>';
+  };
+  window.openWardEdit = function (no) {
+    var w = API.ward(no); if (!w) return;
+    openModal('<div class="mh"><h2>' + esc(t('editMla')) + ' · ' + esc(w.ward_no + ' ' + w.ward_name) + '</h2><button class="x" data-act="close" aria-label="close">' + ic('x', 20) + '</button></div>' +
+      '<form class="mb" data-form="wardsave" data-id="' + esc(w.ward_no) + '">' +
+      '<div class="fld"><label>' + esc(t('mlaName')) + '</label><input name="mla_name" maxlength="80" value="' + esc(w.mla_name || '') + '"></div>' +
+      '<div class="row2"><div class="fld"><label>' + esc(t('mlaParty')) + '</label><input name="mla_party" maxlength="60" value="' + esc(w.mla_party || '') + '"></div>' +
+      '<div class="fld"><label>' + esc(t('constituency')) + '</label><input name="constituency" maxlength="80" value="' + esc(w.constituency || '') + '"></div></div>' +
+      '<div class="fld"><label>' + esc(t('photoUrl')) + '</label><input name="mla_photo" value="' + esc(w.mla_photo || '') + '" placeholder="https://…"></div>' +
+      '<div class="fld"><label>' + esc(t('orUpload')) + '</label><input type="file" name="photo" accept="image/*"></div>' +
+      '<label class="chk"><input type="checkbox" name="all" checked> ' + esc(t('applyAll')) + '</label>' +
+      '<div id="werr" class="err" hidden></div>' +
+      '<div class="mf"><button type="button" class="btn ghost" data-act="close">' + esc(t('cancel')) + '</button><button class="btn">' + esc(t('save')) + '</button></div></form>');
+  };
+
   /* ---------- admin ---------- */
   P.admin = function (users) {
     var st = API.stats(S.rows);
     function sc(label, val, color) { return '<div class="card sc"><div><small>' + esc(label) + '</small><b class="' + color + '">' + val + '</b></div></div>'; }
     var urows = users.map(function (u) {
       var me = S.user && u.id === S.user.id;
-      return '<tr><td>' + esc(u.full_name || '—') + (me ? ' <small class="muted">(you)</small>' : '') + '</td><td>' +
+      var uw = API.ward(u.ward_no);
+      return '<tr><td>' + esc(u.full_name || '—') + (me ? ' <small class="muted">(you)</small>' : '') + '</td><td>' + esc(uw ? uw.ward_no + ' – ' + uw.ward_name : '—') + '</td><td>' +
         (me ? esc(u.role) : '<select data-chg="role" data-id="' + esc(u.id) + '">' + ['citizen', 'officer', 'admin'].map(function (r) { return '<option value="' + r + '"' + (u.role === r ? ' selected' : '') + '>' + esc(t('role_' + r)) + '</option>'; }).join('') + '</select>') + '</td></tr>';
     }).join('');
     var crows = S.rows.slice(0, 40).map(function (r) {
       return '<tr><td>' + esc(r.title) + '</td><td>' + esc(catLabel(r.category)) + '</td><td>' + statusPill(r.status) + '</td><td><button class="btn ghost sm" data-act="del" data-id="' + esc(r.id) + '">' + ic('trash', 15) + '</button></td></tr>';
     }).join('');
     return '<div class="g4">' + sc(t('users'), users.length, 'blue') + sc(t('role_officer'), users.filter(function (u) { return u.role === 'officer'; }).length, 'blue') + sc(t('total'), st.total, 'blue') + sc(t('solved'), st.Solved, 'green') + '</div>' +
-      '<div class="g2"><section class="card"><h3>' + esc(t('users')) + '</h3><div class="tw"><table><thead><tr><th>' + esc(t('fullName')) + '</th><th>' + esc(t('role')) + '</th></tr></thead><tbody>' + urows + '</tbody></table></div></section>' +
+      '<div class="g2"><section class="card"><h3>' + esc(t('users')) + '</h3><div class="tw"><table><thead><tr><th>' + esc(t('fullName')) + '</th><th>' + esc(t('wardLabel')) + '</th><th>' + esc(t('role')) + '</th></tr></thead><tbody>' + urows + '</tbody></table></div></section>' +
       '<section class="card"><h3>' + esc(t('allComplaints')) + '</h3><div class="tw"><table><thead><tr><th>' + esc(t('title')) + '</th><th>' + esc(t('category')) + '</th><th>' + esc(t('status')) + '</th><th></th></tr></thead><tbody>' + crows + '</tbody></table></div></section></div>';
   };
 })();

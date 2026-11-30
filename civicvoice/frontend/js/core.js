@@ -6,7 +6,7 @@
     window.supabase && window.supabase.createClient);
   var sb = configured ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY) : null;
 
-  var S = { sb: sb, configured: configured, user: null, profile: null, role: null, rows: [], voteCount: {}, myVotes: {}, search: '', loaded: false };
+  var S = { sb: sb, configured: configured, user: null, profile: null, role: null, rows: [], voteCount: {}, myVotes: {}, search: '', loaded: false, wards: [], wardsLoaded: false };
   window.S = S;
 
   /* ---------- icons ---------- */
@@ -267,8 +267,10 @@
   };
 
   API.signIn = function (email, password) { return sb.auth.signInWithPassword({ email: email, password: password }); };
-  API.signUp = function (email, password, name) {
-    return sb.auth.signUp({ email: email, password: password, options: { data: { full_name: name }, emailRedirectTo: location.origin + location.pathname } });
+  API.signUp = function (email, password, name, wardNo) {
+    var meta = { full_name: name };
+    if (wardNo) meta.ward_no = wardNo;
+    return sb.auth.signUp({ email: email, password: password, options: { data: meta, emailRedirectTo: location.origin + location.pathname } });
   };
   API.signOut = function () { return sb.auth.signOut(); };
 
@@ -321,6 +323,73 @@
       urls.push(sb.storage.from('complaint-media').getPublicUrl(path).data.publicUrl);
     }
     return urls;
+  };
+
+  /* ---------- wards (ward no, name, constituency, MLA) ---------- */
+  API.loadWards = async function () {
+    try {
+      var r = await sb.from('wards').select('*').order('ward_no', { ascending: true }).limit(1000);
+      S.wards = r.error ? [] : (r.data || []);
+    } catch (e) { S.wards = []; }
+    S.wardsLoaded = true;
+    return S.wards;
+  };
+  API.ward = function (no) {
+    if (no == null) return null;
+    for (var i = 0; i < S.wards.length; i++) if (Number(S.wards[i].ward_no) === Number(no)) return S.wards[i];
+    return null;
+  };
+  API.myWard = function () { return S.profile ? API.ward(S.profile.ward_no) : null; };
+  // which ward does a complaint belong to? (ward_no, else match by ward name)
+  API.wardNoOf = function (r) {
+    if (r.ward_no != null) return Number(r.ward_no);
+    var n = String(r.ward || '').trim().toLowerCase();
+    if (!n) return null;
+    for (var i = 0; i < S.wards.length; i++) if (String(S.wards[i].ward_name).trim().toLowerCase() === n) return Number(S.wards[i].ward_no);
+    return null;
+  };
+  API.setMyWard = async function (no) {
+    var r = await sb.from('profiles').update({ ward_no: no }).eq('id', S.user.id);
+    if (r.error) throw r.error;
+    S.profile.ward_no = no;
+  };
+  API.saveWard = async function (no, patch, wholeConstituency) {
+    var r = await sb.from('wards').update(patch).eq('ward_no', no);
+    if (r.error) throw r.error;
+    if (wholeConstituency) {
+      var w = API.ward(no), mla = { mla_name: patch.mla_name, mla_party: patch.mla_party, mla_photo: patch.mla_photo };
+      if (w && w.constituency) {
+        var r2 = await sb.from('wards').update(mla).eq('constituency', w.constituency);
+        if (r2.error) throw r2.error;
+      }
+    }
+    await API.loadWards();
+  };
+  API.importWards = async function (rows, clearSample) {
+    if (clearSample) await sb.from('wards').delete().eq('constituency', 'Sample');
+    var r = await sb.from('wards').upsert(rows, { onConflict: 'ward_no' });
+    if (r.error) throw r.error;
+    await API.loadWards();
+  };
+  API.uploadWardPhoto = async function (file) {
+    if (file.size > 3 * 1024 * 1024) throw new Error('Photo must be under 3 MB');
+    var path = 'wards/' + Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    var r = await sb.storage.from('complaint-media').upload(path, file, { contentType: file.type, upsert: false });
+    if (r.error) throw new Error('Photo upload failed: ' + r.error.message);
+    return sb.storage.from('complaint-media').getPublicUrl(path).data.publicUrl;
+  };
+  // tiny CSV reader (handles "quoted, values")
+  API.parseCsv = function (text) {
+    return String(text || '').split(/\r?\n/).map(function (line) {
+      var out = [], cur = '', q = false, i, ch;
+      for (i = 0; i < line.length; i++) {
+        ch = line[i];
+        if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+        else if (ch === '"') q = true; else if (ch === ',' || ch === '\t') { out.push(cur.trim()); cur = ''; } else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }).filter(function (c) { return c.join('').length > 0; });
   };
   API.serverAnalytics = async function () {
     if (!C.API_URL) return null;

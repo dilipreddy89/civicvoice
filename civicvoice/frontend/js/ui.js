@@ -84,7 +84,7 @@
       ['rewards', '#/app/rewards', 'gift', 'rewards']
     ];
     if (staff) items.push(['officer', '#/app/officer', 'check', 'officerDesk'], ['analytics', '#/app/analytics', 'chart', 'analytics']);
-    if (S.role === 'admin') items.push(['admin', '#/app/admin', 'shield', 'adminPanel']);
+    if (S.role === 'admin') items.push(['wards', '#/app/wards', 'pin', 'wards'], ['admin', '#/app/admin', 'shield', 'adminPanel']);
     var nav = items.map(function (i) {
       return '<a class="nl' + (i[0] === active ? ' active' : '') + '" href="' + i[1] + '">' + ic(i[2], 20) + '<span>' + esc(t(i[3])) + '</span></a>';
     }).join('');
@@ -106,6 +106,32 @@
       '</div>';
   };
 
+  /* ---------- ward helpers ---------- */
+  window.wardOptions = function (sel) {
+    return S.wards.map(function (w) {
+      return '<option value="' + esc(w.ward_no) + '"' + (Number(sel) === Number(w.ward_no) ? ' selected' : '') + '>' + esc(w.ward_no + ' – ' + w.ward_name + (w.constituency && w.constituency !== 'Sample' ? ' (' + w.constituency + ')' : '')) + '</option>';
+    }).join('');
+  };
+  function wardField() {
+    if (!S.wards.length) return '<div class="fld"><label>' + esc(t('ward')) + '</label><input name="ward" id="rward" maxlength="60" placeholder="Koramangala"></div>';
+    var mine = S.profile && S.profile.ward_no;
+    return '<div class="fld"><label>' + esc(t('ward')) + '</label><select name="ward_no" id="rward"><option value="">' + esc(t('selectWard')) + '</option>' + wardOptions(mine) + '</select></div>';
+  }
+  window.mlaAvatar = function (w, cls) {
+    var name = (w && w.mla_name) || '';
+    if (w && w.mla_photo) return '<img class="mla ' + (cls || '') + '" src="' + esc(w.mla_photo) + '" alt="' + esc(name) + '" onerror="this.outerHTML=\'<span class=&quot;mla ph ' + (cls || '') + '&quot;>' + esc(initials(name)) + '</span>\'">';
+    return '<span class="mla ph ' + (cls || '') + '">' + esc(name ? initials(name) : '?') + '</span>';
+  };
+  // pop-up that asks a citizen for his/her ward
+  window.openWardPicker = function (force) {
+    if (!S.wards.length) return;
+    var mine = S.profile && S.profile.ward_no;
+    openModal('<div class="mh"><h2>' + esc(t('chooseWard')) + '</h2>' + (force ? '' : '<button class="x" data-act="close" aria-label="close">' + ic('x', 20) + '</button>') + '</div>' +
+      '<form class="mb" data-form="myward"><p class="muted">' + esc(t('wardPickSub')) + '</p>' +
+      '<div class="fld"><label>' + esc(t('wardLabel')) + ' *</label><select name="ward_no" required><option value="">' + esc(t('selectWard')) + '</option>' + wardOptions(mine) + '</select></div>' +
+      '<div class="mf"><button class="btn">' + esc(t('saveWard')) + '</button></div></form>');
+  };
+
   /* ---------- report form ---------- */
   window.openReport = function () {
     var cats = '<option value="">' + esc(t('autoAI')) + '</option>' + CATS.map(function (c) { return '<option value="' + esc(c) + '">' + esc(catLabel(c)) + '</option>'; }).join('');
@@ -124,7 +150,7 @@
       '<div class="fld"><label>' + ic('pin', 14) + ' ' + esc(t('location')) + ' *</label>' +
       '<div id="pickMap" class="pickmap"></div>' +
       '<div class="pickbar"><button type="button" class="btn ghost sm" id="useLoc">' + ic('crosshair', 15) + ' ' + esc(t('useMyLocation')) + '</button><span id="pickTxt" class="muted">' + esc(t('pickLocation')) + '</span></div></div>' +
-      '<div class="fld"><label>' + esc(t('ward')) + '</label><input name="ward" id="rward" maxlength="60" placeholder="Koramangala"></div>' +
+      wardField() +
       '<div id="rerr" class="err" hidden></div>' +
       '<div class="mf"><button type="button" class="btn ghost" data-act="close">' + esc(t('cancel')) + '</button><button class="btn" id="rsubmit">' + esc(t('submitBtn')) + '</button></div>' +
       '</form>';
@@ -143,7 +169,7 @@
         .then(function (r) { return r.json(); })
         .then(function (j) {
           var a = (j && j.address) || {}, w = a.suburb || a.neighbourhood || a.city_district || a.village || '';
-          if (w && $('rward') && !$('rward').value) $('rward').value = w;
+          if (w && $('rward') && $('rward').tagName === 'INPUT' && !$('rward').value) $('rward').value = w;
         }).catch(function () { /* optional */ });
     }
     m.on('click', function (e) { setPick(e.latlng.lat, e.latlng.lng); });
@@ -181,13 +207,15 @@
       if (kind === 'complaint' && !pick) { err.textContent = t('pinRequired'); err.hidden = false; return; }
       btn.disabled = true; btn.textContent = '…';
       try {
+        var wardNo = fd.get('ward_no') ? Number(fd.get('ward_no')) : null, wObj = API.ward(wardNo);
+        var wardName = wObj ? wObj.ward_name : (String(fd.get('ward') || '').trim() || null);
         var ai = await API.classify(title, desc);
         var files = $('rfiles').files, imgs = [];
         if (files && files.length) imgs = await API.uploadImages(files);
         await API.createComplaint({
           user_id: S.user.id, title: title, description: desc, kind: kind,
           category: fd.get('category') || ai.category, priority: fd.get('priority') || ai.priority,
-          ward: String(fd.get('ward') || '').trim() || null,
+          ward: wardName, ward_no: wardNo,
           lat: pick ? pick.lat : null, lng: pick ? pick.lng : null, language: getLang(), images: imgs
         });
         closeModal();

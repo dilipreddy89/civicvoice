@@ -1,7 +1,7 @@
 // Loads libraries from public CDNs (with fallbacks) and then the app files in order.
 (function () {
   'use strict';
-  var V = '?v=1';
+  var V = '?v=2';
   function load(urls, kind) {
     return new Promise(function (resolve, reject) {
       var i = 0;

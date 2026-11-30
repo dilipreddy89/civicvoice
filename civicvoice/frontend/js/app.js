@@ -14,6 +14,7 @@
     '#/app/rewards': { key: 'rewards', title: 'rewards', html: function () { return P.rewards(); } },
     '#/app/officer': { key: 'officer', title: 'officerDesk', staff: true, html: function () { return P.officer(); }, init: function () { P.officerInit(); } },
     '#/app/analytics': { key: 'analytics', title: 'analytics', staff: true, html: function () { return P.analytics(); }, init: function () { P.analyticsInit(); } },
+    '#/app/wards': { key: 'wards', title: 'wards', admin: true, html: function () { return P.wards(); }, init: function () { P.wardsInit(); } },
     '#/app/admin': { key: 'admin', title: 'adminPanel', admin: true, usersNeeded: true }
   };
 
@@ -34,6 +35,8 @@
     }
 
     if (h === '#/' || h === '#' || h === '') { render(P.landing()); P.landingInit(); return; }
+
+    if (!S.wardsLoaded) { await API.loadWards(); if (my !== token) return; }
 
     if (h === '#/login') {
       if (S.user) { location.hash = '#/app'; return; }
@@ -66,6 +69,7 @@
         try { page.init(); } catch (e3) { console.error(e3); toast(String(e3.message || e3), 'err'); }
       }
       var c = $('content'); if (c && page.wide) c.classList.add('wide');
+      if (S.role === 'citizen' && S.wards.length && S.profile && !API.myWard()) { openWardPicker(true); }
       window.scrollTo(0, 0);
       return;
     }
@@ -113,6 +117,9 @@
           if (window.confirm(t('confirmDelete'))) { await API.deleteComplaint(id); await API.loadData(); window.route(); }
           break;
         case 'csv': downloadCsv(); break;
+        case 'pickward': openWardPicker(false); break;
+        case 'openward': location.hash = '#/app/wards?no=' + id; break;
+        case 'wardedit': openWardEdit(Number(id)); break;
       }
     } catch (ex) {
       toast((ex && ex.message) || String(ex), 'err');
@@ -123,6 +130,41 @@
     var el = e.target;
     if (el && el.getAttribute && el.getAttribute('data-chg') === 'role') {
       try { await API.setRole(el.getAttribute('data-id'), el.value); toast(t('saved'), 'ok'); } catch (ex) { toast(ex.message || String(ex), 'err'); }
+    }
+  });
+
+  document.addEventListener('submit', async function (e) {
+    var f = e.target, kind = f && f.getAttribute ? f.getAttribute('data-form') : null;
+    if (!kind) return;
+    e.preventDefault();
+    var fd = new FormData(f), btn = f.querySelector('button:not([type=button])'), err = f.querySelector('.err');
+    if (btn) btn.disabled = true;
+    try {
+      if (kind === 'myward') {
+        await API.setMyWard(Number(fd.get('ward_no')));
+        toast(t('wardSaved'), 'ok'); closeModal(); window.route();
+      } else if (kind === 'wardsave') {
+        var no = Number(f.getAttribute('data-id')), photo = String(fd.get('mla_photo') || '').trim(), file = fd.get('photo');
+        if (file && file.size) photo = await API.uploadWardPhoto(file);
+        await API.saveWard(no, { mla_name: String(fd.get('mla_name') || '').trim() || null, mla_party: String(fd.get('mla_party') || '').trim() || null,
+          constituency: String(fd.get('constituency') || '').trim() || null, mla_photo: photo || null }, !!fd.get('all'));
+        toast(t('saved'), 'ok'); closeModal(); window.route();
+      } else if (kind === 'import') {
+        var lines = API.parseCsv(fd.get('csv')), rows = [], i, c;
+        for (i = 0; i < lines.length; i++) {
+          c = lines[i];
+          if (!/^\d+$/.test(c[0] || '')) continue;               // skips a header line
+          if (!c[1]) throw new Error('Line ' + (i + 1) + ': ward name missing');
+          rows.push({ ward_no: Number(c[0]), ward_name: c[1], constituency: c[2] || null, mla_name: c[3] || null, mla_party: c[4] || null, mla_photo: c[5] || null });
+        }
+        if (!rows.length) throw new Error('No ward lines found');
+        await API.importWards(rows, true);
+        toast(rows.length + ' ' + t('imported'), 'ok'); window.route();
+      }
+    } catch (ex) {
+      var m = (ex && ex.message) || String(ex);
+      if (err) { err.textContent = m; err.hidden = false; } else toast(m, 'err');
+      if (btn) btn.disabled = false;
     }
   });
 

@@ -62,6 +62,7 @@
       '<form id="af" class="card authcard"><h2>' + esc(signup ? t('createAccount') : t('welcomeBack')) + '</h2>' +
       (note ? '<div class="ok">' + esc(note) + '</div>' : '') + '<div id="aerr" class="err" hidden></div>' +
       (signup ? '<div class="fld"><label>' + esc(t('fullName')) + '</label><input name="name" required maxlength="60"></div>' : '') +
+      (signup && S.wards.length ? '<div class="fld"><label>' + esc(t('wardLabel')) + ' *</label><select name="ward_no" required><option value="">' + esc(t('selectWard')) + '</option>' + wardOptions() + '</select></div>' : '') +
       '<div class="fld"><label>' + esc(t('email')) + '</label><input type="email" name="email" required autocomplete="email"></div>' +
       '<div class="fld"><label>' + esc(t('password')) + '</label><input type="password" name="password" required minlength="6" autocomplete="' + (signup ? 'new-password' : 'current-password') + '"></div>' +
       '<button class="btn block" id="abtn">' + esc(signup ? t('signup') : t('login')) + '</button>' +
@@ -76,7 +77,7 @@
       try {
         var email = String(fd.get('email')).trim(), pw = String(fd.get('password'));
         if (mode === 'signup') {
-          var r = await API.signUp(email, pw, String(fd.get('name')).trim());
+          var r = await API.signUp(email, pw, String(fd.get('name')).trim(), fd.get('ward_no') ? Number(fd.get('ward_no')) : null);
           if (r.error) throw r.error;
           if (r.data && r.data.session) { location.hash = '#/app'; return; }
           document.getElementById('root').innerHTML = P.login('login', t('checkEmail'));
@@ -107,6 +108,21 @@
     return t(h < 12 ? 'goodMorning' : (h < 17 ? 'goodAfternoon' : 'goodEvening'));
   }
 
+  P.wardBanner = function () {
+    if (!S.wards.length) return '';
+    var w = API.myWard();
+    if (!w) {
+      return '<section class="wardb card nowd"><div class="wtxt"><h2>' + esc(t('chooseWard')) + '</h2><p>' + esc(t('wardPickSub')) + '</p></div>' +
+        '<button class="btn" data-act="pickward">' + esc(t('selectWard')) + '</button></section>';
+    }
+    var mla = w.mla_name
+      ? '<div class="mlab">' + mlaAvatar(w, 'lg') + '<div><small>' + esc(t('yourMla')) + '</small><b>' + esc(w.mla_name) + '</b>' +
+        '<span>' + esc([w.mla_party, w.constituency && w.constituency !== 'Sample' ? w.constituency : ''].filter(Boolean).join(' · ')) + '</span></div></div>'
+      : '<div class="mlab">' + mlaAvatar(null, 'lg') + '<div><small>' + esc(t('yourMla')) + '</small><span>' + esc(t('noMla')) + '</span></div></div>';
+    return '<section class="wardb card"><div class="wtxt"><small>' + esc(t('welcomeWard')) + ' ' + esc(w.ward_no) + '</small><h2>' + esc(w.ward_name) + '</h2>' +
+      '<button class="lnkbtn" data-act="pickward">' + esc(t('changeWard')) + '</button></div>' + mla + '</section>';
+  };
+
   P.dashboard = function () {
     var rows = S.rows, st = API.stats(rows), wk = API.weekStats(rows), g = API.gamify();
     var name = (S.profile && S.profile.full_name) || 'Friend';
@@ -115,7 +131,7 @@
     var recent = rows.slice(0, 5).map(function (r) {
       return '<tr data-act="detail" data-id="' + esc(r.id) + '" class="clk"><td>' + esc(fmtDate(r.created_at)) + '</td><td>' + esc(r.title) + '</td><td>' + esc(catLabel(r.category)) + '</td><td>' + statusPill(r.status) + '</td></tr>';
     }).join('');
-    return '' +
+    return P.wardBanner() +
       '<section class="hello card"><div><small>' + esc(greeting()) + ',</small><h2>' + esc(name) + '</h2><span class="hero-tag">' + ic('award', 16) + ' ' + esc(t('heroTag')) + '</span></div>' +
       '<div class="hstats"><div><b>' + g.reports + '</b><span>' + esc(t('issuesReported')) + '</span></div><div><b>' + g.streak + '</b><span>' + esc(t('dayStreak')) + '</span></div><div><b>' + g.earned + '</b><span>' + esc(t('badges')) + '</span></div></div>' +
       '<div class="coin">' + ic('star', 18) + ' <b>' + g.points + '</b> ' + esc(t('points')) + '</div></section>' +

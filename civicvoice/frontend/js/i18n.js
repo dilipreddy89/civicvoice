@@ -89,6 +89,24 @@
       cat_Roads: 'ರಸ್ತೆಗಳು', cat_Sanitation: 'ನೈರ್ಮಲ್ಯ', cat_WaterSupply: 'ನೀರು ಸರಬರಾಜು', cat_Drainage: 'ಚರಂಡಿ', cat_StreetLights: 'ಬೀದಿ ದೀಪಗಳು', cat_Traffic: 'ಸಂಚಾರ', cat_Electricity: 'ವಿದ್ಯುತ್', cat_ParksPublicSpaces: 'ಉದ್ಯಾನ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಸ್ಥಳಗಳು', cat_PublicSafety: 'ಸಾರ್ವಜನಿಕ ಸುರಕ್ಷತೆ', cat_Other: 'ಇತರೆ'
     }
   };
+  Object.assign(D.en, {
+    wards: 'Wards', wardLabel: 'Your ward', chooseWard: 'Choose your ward', selectWard: 'Select your ward', wardReq: 'Please select your ward.',
+    welcomeWard: 'Welcome to Ward', yourMla: 'Your MLA', constituency: 'Constituency', changeWard: 'Change ward', saveWard: 'Save ward', wardSaved: 'Ward saved',
+    wardPickSub: 'We show your local MLA and send your reports to your ward.', noMla: 'MLA details not added yet', wardsSub: 'Complaints reported in every ward',
+    wardNo: 'Ward No.', mlaName: 'MLA name', mlaParty: 'Party', mlaPhoto: 'MLA photo', photoUrl: 'Photo link (URL)', orUpload: 'or upload a photo', editMla: 'Edit MLA',
+    applyAll: 'Apply to every ward in this constituency', openCount: 'Open', backWards: 'All wards', noWardComplaints: 'No complaints in this ward yet.',
+    importWards: 'Import ward list', importHelp: 'Paste one ward per line: ward_no, ward_name, constituency, mla_name, mla_party, photo_url (last 3 are optional). Wards with the same number are updated.',
+    importBtn: 'Import', imported: 'wards imported', searchWard: 'Search ward…', allWards: 'All wards', yourWardTag: 'Your ward', unassigned: 'No ward'
+  });
+  Object.assign(D.kn, {
+    wards: 'ವಾರ್ಡ್‌ಗಳು', wardLabel: 'ನಿಮ್ಮ ವಾರ್ಡ್', chooseWard: 'ನಿಮ್ಮ ವಾರ್ಡ್ ಆರಿಸಿ', selectWard: 'ನಿಮ್ಮ ವಾರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ', wardReq: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ವಾರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ.',
+    welcomeWard: 'ವಾರ್ಡ್‌ಗೆ ಸ್ವಾಗತ', yourMla: 'ನಿಮ್ಮ ಶಾಸಕರು', constituency: 'ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರ', changeWard: 'ವಾರ್ಡ್ ಬದಲಿಸಿ', saveWard: 'ವಾರ್ಡ್ ಉಳಿಸಿ', wardSaved: 'ವಾರ್ಡ್ ಉಳಿಸಲಾಗಿದೆ',
+    wardPickSub: 'ನಿಮ್ಮ ಸ್ಥಳೀಯ ಶಾಸಕರನ್ನು ತೋರಿಸುತ್ತೇವೆ ಮತ್ತು ನಿಮ್ಮ ವರದಿಗಳನ್ನು ನಿಮ್ಮ ವಾರ್ಡ್‌ಗೆ ಕಳುಹಿಸುತ್ತೇವೆ.', noMla: 'ಶಾಸಕರ ವಿವರ ಇನ್ನೂ ಸೇರಿಸಿಲ್ಲ', wardsSub: 'ಪ್ರತಿ ವಾರ್ಡ್‌ನಲ್ಲಿ ವರದಿಯಾದ ದೂರುಗಳು',
+    wardNo: 'ವಾರ್ಡ್ ಸಂ.', mlaName: 'ಶಾಸಕರ ಹೆಸರು', mlaParty: 'ಪಕ್ಷ', mlaPhoto: 'ಶಾಸಕರ ಫೋಟೋ', photoUrl: 'ಫೋಟೋ ಲಿಂಕ್ (URL)', orUpload: 'ಅಥವಾ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ', editMla: 'ಶಾಸಕರ ವಿವರ ಬದಲಿಸಿ',
+    applyAll: 'ಈ ಕ್ಷೇತ್ರದ ಎಲ್ಲಾ ವಾರ್ಡ್‌ಗಳಿಗೆ ಅನ್ವಯಿಸಿ', openCount: 'ತೆರೆದ', backWards: 'ಎಲ್ಲಾ ವಾರ್ಡ್‌ಗಳು', noWardComplaints: 'ಈ ವಾರ್ಡ್‌ನಲ್ಲಿ ಇನ್ನೂ ದೂರುಗಳಿಲ್ಲ.',
+    importWards: 'ವಾರ್ಡ್ ಪಟ್ಟಿ ಆಮದು', importHelp: 'ಪ್ರತಿ ಸಾಲಿಗೆ ಒಂದು ವಾರ್ಡ್: ward_no, ward_name, constituency, mla_name, mla_party, photo_url (ಕೊನೆಯ 3 ಐಚ್ಛಿಕ).',
+    importBtn: 'ಆಮದು', imported: 'ವಾರ್ಡ್‌ಗಳು ಆಮದಾದವು', searchWard: 'ವಾರ್ಡ್ ಹುಡುಕಿ…', allWards: 'ಎಲ್ಲಾ ವಾರ್ಡ್‌ಗಳು', yourWardTag: 'ನಿಮ್ಮ ವಾರ್ಡ್', unassigned: 'ವಾರ್ಡ್ ಇಲ್ಲ'
+  });
   var lang = 'en';
   try { lang = localStorage.getItem('cv_lang') || 'en'; } catch (e) { lang = 'en'; }
   if (!D[lang]) lang = 'en';

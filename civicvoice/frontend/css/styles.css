@@ -232,3 +232,16 @@ b.blue{color:#2563eb}b.red{color:#dc2626}b.green{color:#16a34a}
   .g3{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.rgrid{grid-template-columns:1fr}.vdiv{display:none}.qa{grid-template-columns:1fr}
 }
 @media(max-width:560px){.g3,.g4,.floaters,.row2{grid-template-columns:1fr}.hstats{gap:18px}.hero{padding:60px 5vw 110px}.fab{right:16px;bottom:16px}}
+
+/* ---------- wards / MLA ---------- */
+.wardb{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:16px;background:linear-gradient(120deg,#0b3d9e,#1556c9);color:#fff;border:0}
+.wardb .wtxt{flex:1;min-width:200px}.wardb small{opacity:.85;font-size:13px;letter-spacing:.3px}.wardb h2{font-size:28px;margin:2px 0 6px;color:#fff}.wardb p{opacity:.9;margin:4px 0 0}.wardb .muted{color:#cfe0ff}
+.wardb.nowd{background:linear-gradient(120deg,#f59e0b,#f97316)}
+.mlab{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.14);padding:10px 16px;border-radius:14px}
+.mlab small{display:block}.mlab b{display:block;font-size:17px}.mlab span{opacity:.9;font-size:13px}
+.mla{border-radius:50%;object-fit:cover;background:#dbe6ff;flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#0b3d9e;width:40px;height:40px;border:2px solid #fff}
+.mla.lg{width:64px;height:64px;font-size:22px}.mla.sm{width:30px;height:30px;font-size:12px;margin-right:8px;border-width:1px}
+.mlarow{display:inline-flex;align-items:center}
+.lnkbtn{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:4px 0;font-size:13px;display:block}
+.wsearch{max-width:260px}.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}.chk input{width:auto}
+.sc b.orange{color:var(--orange)}
